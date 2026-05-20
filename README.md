@@ -6,26 +6,41 @@ Monorepo for monitoring and acknowledging operational alerts on industrial asset
 
 | Folder | Description |
 |--------|-------------|
-| [`backend/`](backend/) | .NET 8 Web API — alert domain, in-memory repository, DI |
-| [`frontend/`](frontend/) | React + TypeScript — `useAlerts` hook and dev UI (Vite on :5173) |
+| [`backend/`](backend/) | .NET 8 Web API — alerts API, in-memory repository, integration tests |
+| [`frontend/`](frontend/) | React + TypeScript (Vite, MUI) — filters, table, acknowledge UI |
 
 ## Prerequisites
 
 - [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+- Node.js 18+ and [pnpm](https://pnpm.io/) (or npm) for the frontend
 
 ## Quick start
 
-Run the API from the backend project:
+Run the API and the UI in two terminals:
 
 ```bash
+# Terminal 1 — API (http://localhost:5185)
 cd backend
 dotnet run
+
+# Terminal 2 — UI (http://localhost:5173)
+cd frontend
+pnpm install
+pnpm dev
 ```
 
-In Development, Swagger UI is available at [http://localhost:5185/swagger](http://localhost:5185/swagger) (HTTP profile). HTTPS profile: [https://localhost:7164/swagger](https://localhost:7164/swagger).
+Swagger (Development): [http://localhost:5185/swagger](http://localhost:5185/swagger)
 
-See [backend/README.md](backend/README.md) for project structure, domain model, and implementation details.
+## Features
 
-## Status
+| Area | Highlights |
+|------|------------|
+| **Backend** | `GET /api/alerts` with optional filters; `POST /api/alerts/{id}/acknowledge`; 20 seeded alerts; RFC 7807 problem details for invalid input |
+| **Frontend** | `useAlerts` hook with debounced search, abortable fetch, retry, and optimistic acknowledge; MUI table with severity chips; loading skeleton, error retry, and empty state |
 
-The backend currently exposes the alert domain and an in-memory repository seeded with sample data. HTTP endpoints for alerts are not implemented yet.
+See [backend/README.md](backend/README.md) and [frontend/README.md](frontend/README.md) for full detail.
+
+## Documentation
+
+- [Backend API and domain](backend/README.md)
+- [Frontend app and components](frontend/README.md)

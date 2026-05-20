@@ -1,11 +1,12 @@
 # AssetAlert Frontend
 
-React + TypeScript (Vite) client for the AssetAlert API.
+React 19 + TypeScript (Vite) client for the AssetAlert API. Uses MUI for layout and components, and `date-fns` for relative timestamps.
 
 ## Prerequisites
 
 - Node.js 18+
-- API running at http://localhost:5185 (see [backend/README.md](../backend/README.md))
+- [pnpm](https://pnpm.io/) (recommended) or npm
+- API running at http://localhost:5185 ([backend README](../backend/README.md))
 
 ## Run
 
@@ -14,28 +15,110 @@ pnpm install
 pnpm dev
 ```
 
-Dev server: http://localhost:5173 (CORS allowed by the API).
+| Service | URL |
+|---------|-----|
+| Dev server (Vite) | http://localhost:5173 |
+| API | http://localhost:5185 |
 
-## useAlerts hook
+CORS is configured on the API for the Vite origin.
+
+## Project structure
+
+```text
+frontend/src/
+  App.tsx                    # ThemeProvider, layout shell
+  pages/
+    AlertsPage.tsx           # Filters, page states, useAlerts wiring
+  components/
+    FilterBar.tsx            # Severity select + asset search
+    AlertsTable.tsx          # MUI data table + acknowledge actions
+    AlertsTableSkeleton.tsx  # Loading placeholder (5 rows)
+  hooks/
+    useAlerts.ts             # Fetch, filter, acknowledge, refetch
+    index.ts
+  types/
+    alert.ts                 # Alert, Severity enum, AlertFilters
+```
+
+## Features
+
+### Alerts page (`AlertsPage`)
+
+Main screen: title, `FilterBar`, then one of four content states:
+
+| State | When | UI |
+|-------|------|-----|
+| **Loading** | `loading === true` | `AlertsTableSkeleton` — MUI table with 5 skeleton rows matching column layout |
+| **Error** | `error` is set | MUI `Alert` (severity error) with message and **Retry** button |
+| **Empty** | Loaded, no error, `alerts.length === 0` | Centered text: "No alerts match your filters." (no table) |
+| **Success** | Loaded with results | "Showing N alerts" + `AlertsTable` |
+
+Filters stay visible in every state.
+
+**Debouncing:** Asset name is held in local state; a **300ms** `useEffect` + `setTimeout` debounce updates the value passed to `useAlerts` so the API is not called on every keystroke. Severity changes apply immediately.
+
+### Filter bar (`FilterBar`)
+
+Controlled component:
+
+- **Severity** — MUI `Select`: All, Critical, Warning, Info
+- **Asset name** — MUI `TextField` with search `InputAdornment` icon
+
+### Alerts table (`AlertsTable`)
+
+MUI `Table` columns: Severity, Asset name, Message, Detected at, Status, Action.
+
+| Column | Behavior |
+|--------|----------|
+| **Severity** | `Chip` with color (`error` / `warning` / `info`) and icon (`ErrorOutline`, `WarningAmber`, `InfoOutlined`) |
+| **Detected at** | Relative time via `formatDistanceToNow` (date-fns) |
+| **Status** | "Open" or "Acknowledged" |
+| **Action** | Unacknowledged: contained **Acknowledge** button; acknowledged: caption "Acknowledged by X at Y" (formatted date) |
+
+Acknowledged rows use **0.5 opacity**. Per-row acknowledge loading uses a `Set` of pending ids; the button shows an inline `CircularProgress` while that row’s POST is in flight.
+
+### `useAlerts` hook
 
 ```typescript
 import { useAlerts } from './hooks';
 
-const { alerts, loading, error, acknowledge } = useAlerts({
+const { alerts, loading, error, acknowledge, refetch } = useAlerts({
   severity: 'Critical',  // optional
-  assetName: 'pump',     // optional
+  assetName: 'pump',     // optional — use debounced value from the page
 });
 ```
 
-- **GET** `http://localhost:5185/api/alerts` with query params (empty values omitted)
-- **POST** `http://localhost:5185/api/alerts/{id}/acknowledge` with `{ acknowledgedBy: "Plant Engineer" }`
-- In-flight GET requests are cancelled when filters change (`AbortController`)
-- `acknowledge` optimistically updates local state, then reconciles with the server (rolls back on error)
+| Return value | Description |
+|--------------|-------------|
+| `alerts` | Current alert list from the last successful GET |
+| `loading` | `true` while a fetch is in progress |
+| `error` | Error message string, or `null` |
+| `acknowledge(id)` | Optimistic update, then `POST .../acknowledge` with `{ acknowledgedBy: "Plant Engineer" }`; rolls back on failure |
+| `refetch()` | Re-runs GET with current filters (counter dependency in `useEffect`) |
 
-Types: [`src/types/alert.ts`](src/types/alert.ts)
+**Fetch behavior:**
+
+- `GET http://localhost:5185/api/alerts` with query params (empty filters omitted)
+- `AbortController` cancels in-flight requests when filters or `refetch` change
+- **Retry** on the error state calls `refetch()`
+
+**Types** ([`src/types/alert.ts`](src/types/alert.ts)): `Alert` matches API camelCase JSON; `Severity` enum values `0 | 1 | 2` align with the backend.
 
 ## Build
 
 ```bash
 pnpm run build
 ```
+
+Output in `dist/`. Use `pnpm preview` to serve the production build locally.
+
+## Dependencies
+
+- React 19, Vite 6, TypeScript
+- MUI (`@mui/material`, `@mui/icons-material`, Emotion)
+- `date-fns`
+
+## Next steps
+
+- Environment variable for API base URL (e.g. `VITE_API_URL`)
+- Unit tests for `useAlerts` and components
