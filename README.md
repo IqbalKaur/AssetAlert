@@ -7,7 +7,7 @@ Monorepo for monitoring and acknowledging operational alerts on industrial asset
 | Folder | Description |
 |--------|-------------|
 | [`backend/`](backend/) | .NET 8 Web API — alert domain, in-memory repository, DI |
-| `frontend/` | *(planned)* — UI for viewing and acknowledging alerts |
+| [`frontend/`](frontend/) | React + TypeScript — `useAlerts` hook and dev UI (Vite on :5173) |
 
 ## Prerequisites
 

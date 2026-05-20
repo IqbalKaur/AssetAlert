@@ -22,6 +22,10 @@ artifacts/
 *.nupkg
 *.snupkg
 
+## Node / frontend
+node_modules/
+dist/
+
 ## OS
 .DS_Store
 Thumbs.db
