@@ -1,15 +1,26 @@
 import { useEffect, useState } from 'react';
+import type { PaletteMode } from '@mui/material';
 import {
   Alert as MuiAlert,
+  Box,
   Button,
   Typography,
 } from '@mui/material';
 import AlertsTable from '../components/AlertsTable';
 import AlertsTableSkeleton from '../components/AlertsTableSkeleton';
 import FilterBar from '../components/FilterBar';
+import ThemeToggle from '../components/ThemeToggle';
 import { useAlerts } from '../hooks/useAlerts';
 
-export default function AlertsPage() {
+interface AlertsPageProps {
+  mode: PaletteMode;
+  onToggleColorMode: () => void;
+}
+
+export default function AlertsPage({
+  mode,
+  onToggleColorMode,
+}: AlertsPageProps) {
   const [severity, setSeverity] = useState('');
   const [assetName, setAssetName] = useState('');
   const [debouncedAssetName, setDebouncedAssetName] = useState('');
@@ -26,9 +37,19 @@ export default function AlertsPage() {
 
   return (
     <>
-      <Typography variant="h4" component="h1" gutterBottom>
-        AssetAlert
-      </Typography>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          mb: 2,
+        }}
+      >
+        <Typography variant="h4" component="h1">
+          AssetAlert
+        </Typography>
+        <ThemeToggle mode={mode} onToggle={onToggleColorMode} />
+      </Box>
 
       <FilterBar
         severity={severity}

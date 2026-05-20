@@ -15,6 +15,8 @@ pnpm install
 pnpm dev
 ```
 
+Use the **moon/sun icon** next to the page title to switch light and dark mode. Your choice is saved in `localStorage` (`assetalert.themeMode`); first visit follows the system preference if nothing is saved.
+
 | Service | URL |
 |---------|-----|
 | Dev server (Vite) | http://localhost:5173 |
@@ -26,13 +28,17 @@ CORS is configured on the API for the Vite origin.
 
 ```text
 frontend/src/
-  App.tsx                    # ThemeProvider, layout shell
+  App.tsx                    # ThemeProvider, light/dark mode, layout shell
   pages/
     AlertsPage.tsx           # Filters, page states, useAlerts wiring
   components/
+    ThemeToggle.tsx          # Header dark mode toggle
     FilterBar.tsx            # Severity select + asset search
     AlertsTable.tsx          # MUI data table + acknowledge actions
     AlertsTableSkeleton.tsx  # Loading placeholder (5 rows)
+  utils/
+    themeStorage.ts          # localStorage for theme preference
+    acknowledgedByStorage.ts # sessionStorage for acknowledge name
   hooks/
     useAlerts.ts             # Fetch, filter, acknowledge, refetch
     index.ts
