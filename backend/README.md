@@ -1,6 +1,6 @@
 # AssetAlert API
 
-.NET 8 Web API for asset operational alerts. Data is held in memory and seeded with 20 alerts at startup. Exposes `GET /api/alerts` with optional filters; no database or acknowledge route yet.
+.NET 8 Web API for asset operational alerts. Data is held in memory and seeded with 20 alerts at startup. Exposes list and acknowledge endpoints; no database yet.
 
 ## Prerequisites
 
@@ -24,8 +24,9 @@ Swagger UI (Development only): `/swagger`
 ```text
 backend/
   Models/
-    Alert.cs       # Alert record
-    Severity.cs    # Critical | Warning | Info
+    Alert.cs              # Alert record
+    AcknowledgeRequest.cs # POST acknowledge body
+    Severity.cs           # Critical | Warning | Info
   Repositories/
     IAlertRepository.cs
     InMemoryAlertRepository.cs   # Singleton, 20 seeded alerts
@@ -68,9 +69,10 @@ builder.Services.AddSingleton<IAlertRepository, InMemoryAlertRepository>();
 
 ## API
 
-| Method | Path | Query params |
+| Method | Path | Params / body |
 |--------|------|----------------|
-| GET | `/api/alerts` | `severity` (optional), `assetName` (optional) |
+| GET | `/api/alerts` | Query: `severity` (optional), `assetName` (optional) |
+| POST | `/api/alerts/{id}/acknowledge` | Body: `{ "acknowledgedBy": "..." }` (optional) |
 
 Examples (with API running on http://localhost:5185):
 
@@ -78,9 +80,12 @@ Examples (with API running on http://localhost:5185):
 curl http://localhost:5185/api/alerts
 curl "http://localhost:5185/api/alerts?severity=Critical"
 curl "http://localhost:5185/api/alerts?assetName=pump"
+curl -X POST http://localhost:5185/api/alerts/{id}/acknowledge \
+  -H "Content-Type: application/json" \
+  -d "{\"acknowledgedBy\":\"ops@plant.local\"}"
 ```
 
-Invalid `severity` returns **400** with a problem details body.
+Invalid `severity` on GET returns **400** with a problem details body. Unknown or invalid alert `id` on POST returns **404** with a problem details body. Acknowledge is idempotent — calling POST twice on the same alert returns **200** with unchanged acknowledgment fields.
 
 ## Tests
 
@@ -88,7 +93,7 @@ Invalid `severity` returns **400** with a problem details body.
 dotnet test AssetAlert.Tests/AssetAlert.Tests.csproj
 ```
 
-Integration tests cover: all 20 alerts, Critical-only filter, case-insensitive `assetName=pump`, and invalid severity **400**.
+Integration tests cover: list/filter behavior, acknowledge success and idempotency, and **404** for missing or invalid ids.
 
 ## Build
 
@@ -104,6 +109,5 @@ dotnet build
 
 ## Next steps
 
-- Minimal API or controller endpoints for list, get-by-id, and acknowledge
 - `frontend/` client consuming the API
 - Persistent storage replacing the in-memory repository

@@ -49,7 +49,7 @@ public sealed class InMemoryAlertRepository : IAlertRepository
         }
     }
 
-    public Alert? Acknowledge(string id, string acknowledgedBy)
+    public Alert? Acknowledge(string id, string? acknowledgedBy)
     {
         if (!Guid.TryParse(id, out _))
             return null;

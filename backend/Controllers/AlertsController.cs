@@ -31,4 +31,19 @@ public class AlertsController : ControllerBase
 
         return Ok(_repository.GetFiltered(severity, assetName));
     }
+
+    [HttpPost("{id}/acknowledge")]
+    public ActionResult<Alert> AcknowledgeAlert(string id, [FromBody] AcknowledgeRequest? request)
+    {
+        var alert = _repository.Acknowledge(id, request?.AcknowledgedBy);
+        if (alert is null)
+        {
+            return Problem(
+                detail: $"Alert with id '{id}' was not found.",
+                statusCode: StatusCodes.Status404NotFound,
+                title: "Alert not found");
+        }
+
+        return Ok(alert);
+    }
 }
