@@ -1,12 +1,22 @@
 import { useState } from 'react';
+import {
+  Alert as MuiAlert,
+  Box,
+  Container,
+  CssBaseline,
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Select,
+  TextField,
+  ThemeProvider,
+  Typography,
+  createTheme,
+} from '@mui/material';
+import AlertsTable from './components/AlertsTable';
 import { useAlerts } from './hooks/useAlerts';
-import { Severity } from './types/alert';
 
-const severityLabels: Record<Severity, string> = {
-  [Severity.Critical]: 'Critical',
-  [Severity.Warning]: 'Warning',
-  [Severity.Info]: 'Info',
-};
+const theme = createTheme();
 
 export default function App() {
   const [severity, setSeverity] = useState('');
@@ -17,64 +27,57 @@ export default function App() {
   });
 
   return (
-    <main style={{ padding: '1.5rem', maxWidth: 720 }}>
-      <h1>AssetAlert</h1>
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
+      <Container maxWidth="lg" sx={{ py: 3 }}>
+        <Typography variant="h4" component="h1" gutterBottom>
+          AssetAlert
+        </Typography>
 
-      <div style={{ display: 'flex', gap: '0.75rem', marginBottom: '1rem' }}>
-        <label>
-          Severity
-          <select
-            value={severity}
-            onChange={(e) => setSeverity(e.target.value)}
-            style={{ display: 'block', marginTop: 4 }}
-          >
-            <option value="">All</option>
-            <option value="Critical">Critical</option>
-            <option value="Warning">Warning</option>
-            <option value="Info">Info</option>
-          </select>
-        </label>
-        <label>
-          Asset name
-          <input
-            type="text"
+        <Box
+          sx={{
+            display: 'flex',
+            gap: 2,
+            mb: 3,
+            flexWrap: 'wrap',
+          }}
+        >
+          <FormControl size="small" sx={{ minWidth: 140 }}>
+            <InputLabel id="severity-filter-label">Severity</InputLabel>
+            <Select
+              labelId="severity-filter-label"
+              label="Severity"
+              value={severity}
+              onChange={(e) => setSeverity(e.target.value)}
+            >
+              <MenuItem value="">All</MenuItem>
+              <MenuItem value="Critical">Critical</MenuItem>
+              <MenuItem value="Warning">Warning</MenuItem>
+              <MenuItem value="Info">Info</MenuItem>
+            </Select>
+          </FormControl>
+          <TextField
+            size="small"
+            label="Asset name"
+            placeholder="e.g. pump"
             value={assetName}
             onChange={(e) => setAssetName(e.target.value)}
-            placeholder="e.g. pump"
-            style={{ display: 'block', marginTop: 4 }}
+            sx={{ minWidth: 200 }}
           />
-        </label>
-      </div>
+        </Box>
 
-      {loading && <p>Loading alerts…</p>}
-      {error && <p role="alert" style={{ color: 'crimson' }}>{error}</p>}
+        {error && (
+          <MuiAlert severity="error" sx={{ mb: 2 }}>
+            {error}
+          </MuiAlert>
+        )}
 
-      <ul style={{ listStyle: 'none', padding: 0 }}>
-        {alerts.map((alert) => (
-          <li
-            key={alert.id}
-            style={{
-              border: '1px solid #ccc',
-              borderRadius: 8,
-              padding: '0.75rem',
-              marginBottom: '0.5rem',
-            }}
-          >
-            <strong>{alert.assetName}</strong> — {severityLabels[alert.severity]}
-            <p style={{ margin: '0.25rem 0' }}>{alert.message}</p>
-            {!alert.acknowledged && (
-              <button type="button" onClick={() => acknowledge(alert.id)}>
-                Acknowledge
-              </button>
-            )}
-            {alert.acknowledged && (
-              <span style={{ color: 'green' }}>
-                Acknowledged by {alert.acknowledgedBy ?? 'unknown'}
-              </span>
-            )}
-          </li>
-        ))}
-      </ul>
-    </main>
+        <AlertsTable
+          alerts={alerts}
+          loading={loading}
+          acknowledge={acknowledge}
+        />
+      </Container>
+    </ThemeProvider>
   );
 }
