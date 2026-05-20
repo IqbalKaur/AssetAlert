@@ -5,7 +5,6 @@ import {
   WarningAmber,
 } from '@mui/icons-material';
 import {
-  Box,
   Button,
   Chip,
   CircularProgress,
@@ -23,7 +22,6 @@ import { Severity } from '../types/alert';
 
 interface AlertsTableProps {
   alerts: Alert[];
-  loading: boolean;
   acknowledge: (id: string) => Promise<void>;
 }
 
@@ -54,7 +52,6 @@ const severityConfig: Record<
 
 export default function AlertsTable({
   alerts,
-  loading,
   acknowledge,
 }: AlertsTableProps) {
   const [pendingIds, setPendingIds] = useState<Set<string>>(() => new Set());
@@ -71,22 +68,6 @@ export default function AlertsTable({
       });
     }
   };
-
-  if (loading) {
-    return (
-      <Box display="flex" justifyContent="center" py={4}>
-        <CircularProgress />
-      </Box>
-    );
-  }
-
-  if (alerts.length === 0) {
-    return (
-      <Typography color="text.secondary" py={2}>
-        No alerts found.
-      </Typography>
-    );
-  }
 
   return (
     <TableContainer>

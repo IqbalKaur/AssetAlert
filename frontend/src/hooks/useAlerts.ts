@@ -19,6 +19,7 @@ export function useAlerts(filters: AlertFilters) {
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [refetchCounter, setRefetchCounter] = useState(0);
 
   const severity = filters.severity ?? '';
   const assetName = filters.assetName ?? '';
@@ -57,7 +58,11 @@ export function useAlerts(filters: AlertFilters) {
     loadAlerts();
 
     return () => controller.abort();
-  }, [severity, assetName]);
+  }, [severity, assetName, refetchCounter]);
+
+  const refetch = useCallback(() => {
+    setRefetchCounter((c) => c + 1);
+  }, []);
 
   const acknowledge = useCallback(async (id: string) => {
     const previous = alerts;
@@ -100,5 +105,5 @@ export function useAlerts(filters: AlertFilters) {
     }
   }, [alerts]);
 
-  return { alerts, loading, error, acknowledge };
+  return { alerts, loading, error, acknowledge, refetch };
 }

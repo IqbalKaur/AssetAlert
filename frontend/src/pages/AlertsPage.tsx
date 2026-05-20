@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Alert as MuiAlert, Typography } from '@mui/material';
+import {
+  Alert as MuiAlert,
+  Button,
+  Typography,
+} from '@mui/material';
 import AlertsTable from '../components/AlertsTable';
+import AlertsTableSkeleton from '../components/AlertsTableSkeleton';
 import FilterBar from '../components/FilterBar';
 import { useAlerts } from '../hooks/useAlerts';
 
@@ -14,7 +19,7 @@ export default function AlertsPage() {
     return () => clearTimeout(timer);
   }, [assetName]);
 
-  const { alerts, loading, error, acknowledge } = useAlerts({
+  const { alerts, loading, error, acknowledge, refetch } = useAlerts({
     severity: severity || undefined,
     assetName: debouncedAssetName || undefined,
   });
@@ -32,21 +37,36 @@ export default function AlertsPage() {
         onAssetNameChange={setAssetName}
       />
 
-      <Typography variant="body2" color="text.secondary" sx={{ mt: 2, mb: 2 }}>
-        Showing {alerts.length} alerts
-      </Typography>
-
-      {error && (
-        <MuiAlert severity="error" sx={{ mb: 2 }}>
+      {loading ? (
+        <AlertsTableSkeleton />
+      ) : error ? (
+        <MuiAlert
+          severity="error"
+          sx={{ mt: 2 }}
+          action={
+            <Button color="inherit" size="small" onClick={refetch}>
+              Retry
+            </Button>
+          }
+        >
           {error}
         </MuiAlert>
+      ) : alerts.length === 0 ? (
+        <Typography
+          align="center"
+          color="text.secondary"
+          sx={{ py: 6, mt: 2 }}
+        >
+          No alerts match your filters.
+        </Typography>
+      ) : (
+        <>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 2, mb: 2 }}>
+            Showing {alerts.length} alerts
+          </Typography>
+          <AlertsTable alerts={alerts} acknowledge={acknowledge} />
+        </>
       )}
-
-      <AlertsTable
-        alerts={alerts}
-        loading={loading}
-        acknowledge={acknowledge}
-      />
     </>
   );
 }
