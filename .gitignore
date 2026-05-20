@@ -1,0 +1,9 @@
+# Ignore everything by default
+*
+
+# Track documentation and this file
+!.gitignore
+!README.md
+!backend/
+backend/*
+!backend/README.md
