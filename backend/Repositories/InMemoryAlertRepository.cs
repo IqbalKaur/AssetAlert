@@ -12,11 +12,27 @@ public sealed class InMemoryAlertRepository : IAlertRepository
         _alerts = SeedAlerts().ToDictionary(a => a.Id);
     }
 
-    public IReadOnlyList<Alert> GetAll()
+    public IReadOnlyList<Alert> GetAll() => GetFiltered(null, null);
+
+    public IReadOnlyList<Alert> GetFiltered(string? severity, string? assetName)
     {
         lock (_lock)
         {
-            return _alerts.Values
+            IEnumerable<Alert> query = _alerts.Values;
+
+            if (!string.IsNullOrWhiteSpace(severity) &&
+                Enum.TryParse<Severity>(severity, ignoreCase: true, out var severityValue))
+            {
+                query = query.Where(a => a.Severity == severityValue);
+            }
+
+            if (!string.IsNullOrWhiteSpace(assetName))
+            {
+                query = query.Where(a =>
+                    a.AssetName.Contains(assetName, StringComparison.OrdinalIgnoreCase));
+            }
+
+            return query
                 .OrderByDescending(a => a.DetectedAt)
                 .ToList();
         }
