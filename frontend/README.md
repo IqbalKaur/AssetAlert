@@ -73,9 +73,11 @@ MUI `Table` columns: Severity, Asset name, Message, Detected at, Status, Action.
 | **Severity** | `Chip` with color (`error` / `warning` / `info`) and icon (`ErrorOutline`, `WarningAmber`, `InfoOutlined`) |
 | **Detected at** | Relative time via `formatDistanceToNow` (date-fns) |
 | **Status** | "Open" or "Acknowledged" |
-| **Action** | Unacknowledged: contained **Acknowledge** button; acknowledged: caption "Acknowledged by X at Y" (formatted date) |
+| **Action** | Unacknowledged: **Acknowledge** opens a dialog to enter your name; acknowledged: caption "Acknowledged by X at Y" (formatted date) |
 
-Acknowledged rows use **0.5 opacity**. Per-row acknowledge loading uses a `Set` of pending ids; the button shows an inline `CircularProgress` while that row’s POST is in flight.
+Clicking **Acknowledge** opens an MUI **Dialog** ("Your name" field, Cancel / Confirm). Confirm is disabled until the name is non-empty. Enter submits when valid. The last name you enter is saved in **sessionStorage** for the browser tab and pre-filled the next time you open the dialog.
+
+Acknowledged rows use **0.5 opacity**. Per-row loading uses a `Set` of pending ids; the row button shows `CircularProgress` while that row’s POST is in flight (after Confirm).
 
 ### `useAlerts` hook
 
@@ -93,7 +95,7 @@ const { alerts, loading, error, acknowledge, refetch } = useAlerts({
 | `alerts` | Current alert list from the last successful GET |
 | `loading` | `true` while a fetch is in progress |
 | `error` | Error message string, or `null` |
-| `acknowledge(id)` | Optimistic update, then `POST .../acknowledge` with `{ acknowledgedBy: "Plant Engineer" }`; rolls back on failure |
+| `acknowledge(id, acknowledgedBy)` | Optimistic update, then `POST .../acknowledge` with `{ acknowledgedBy: "<name>" }`; no-op if name is empty after trim; rolls back on failure |
 | `refetch()` | Re-runs GET with current filters (counter dependency in `useEffect`) |
 
 **Fetch behavior:**

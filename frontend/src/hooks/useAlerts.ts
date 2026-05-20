@@ -64,7 +64,10 @@ export function useAlerts(filters: AlertFilters) {
     setRefetchCounter((c) => c + 1);
   }, []);
 
-  const acknowledge = useCallback(async (id: string) => {
+  const acknowledge = useCallback(async (id: string, acknowledgedBy: string) => {
+    const trimmed = acknowledgedBy.trim();
+    if (!trimmed) return;
+
     const previous = alerts;
     const now = new Date().toISOString();
 
@@ -75,7 +78,7 @@ export function useAlerts(filters: AlertFilters) {
               ...alert,
               acknowledged: true,
               acknowledgedAt: now,
-              acknowledgedBy: 'Plant Engineer',
+              acknowledgedBy: trimmed,
             }
           : alert,
       ),
@@ -86,7 +89,7 @@ export function useAlerts(filters: AlertFilters) {
       const response = await fetch(`${API_BASE}/api/alerts/${id}/acknowledge`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ acknowledgedBy: 'Plant Engineer' }),
+        body: JSON.stringify({ acknowledgedBy: trimmed }),
       });
 
       if (!response.ok) {
