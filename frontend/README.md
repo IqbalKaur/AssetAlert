@@ -39,11 +39,15 @@ frontend/src/
   utils/
     themeStorage.ts          # localStorage for theme preference
     acknowledgedByStorage.ts # sessionStorage for acknowledge name
+  api/
+    alertsUrl.ts             # buildAlertsUrl — query string for GET /api/alerts
   hooks/
     useAlerts.ts             # Fetch, filter, acknowledge, refetch
     index.ts
   types/
     alert.ts                 # Alert, Severity enum, AlertFilters
+  test/
+    setup.ts                 # Vitest + @testing-library/jest-dom setup
 ```
 
 ## Features
@@ -112,6 +116,21 @@ const { alerts, loading, error, acknowledge, refetch } = useAlerts({
 
 **Types** ([`src/types/alert.ts`](src/types/alert.ts)): `Alert` matches API camelCase JSON; `Severity` enum values `0 | 1 | 2` align with the backend.
 
+## Tests
+
+```bash
+pnpm test
+```
+
+Runs [Vitest](https://vitest.dev/) in jsdom with React Testing Library. Config: `vite.config.ts` (`test.environment`, `setupFiles` → `src/test/setup.ts`).
+
+| Test file | What it covers |
+|-----------|----------------|
+| [`src/api/alertsUrl.test.ts`](src/api/alertsUrl.test.ts) | `buildAlertsUrl` encodes `severity` and `assetName` into the query string |
+| [`src/hooks/useAlerts.test.tsx`](src/hooks/useAlerts.test.tsx) | `useAlerts` loads alerts on mount (mocked `fetch`, asserts URL and `AbortSignal`) |
+
+Production builds exclude `*.test.ts(x)` via `tsconfig.app.json`.
+
 ## Build
 
 ```bash
@@ -125,8 +144,8 @@ Output in `dist/`. Use `pnpm preview` to serve the production build locally.
 - React 19, Vite 6, TypeScript
 - MUI (`@mui/material`, `@mui/icons-material`, Emotion)
 - `date-fns`
+- Dev: Vitest, jsdom, `@testing-library/react`, `@testing-library/jest-dom`
 
 ## Next steps
 
 - Environment variable for API base URL (e.g. `VITE_API_URL`)
-- Unit tests for `useAlerts` and components

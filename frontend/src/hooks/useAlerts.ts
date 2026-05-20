@@ -1,19 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
+import { API_BASE, buildAlertsUrl } from '../api/alertsUrl';
 import type { Alert, AlertFilters } from '../types/alert';
-
-const API_BASE = 'http://localhost:5185';
-
-function buildAlertsUrl(filters: AlertFilters): string {
-  const params = new URLSearchParams();
-  if (filters.severity?.trim()) {
-    params.set('severity', filters.severity.trim());
-  }
-  if (filters.assetName?.trim()) {
-    params.set('assetName', filters.assetName.trim());
-  }
-  const query = params.toString();
-  return `${API_BASE}/api/alerts${query ? `?${query}` : ''}`;
-}
 
 export function useAlerts(filters: AlertFilters) {
   const [alerts, setAlerts] = useState<Alert[]>([]);

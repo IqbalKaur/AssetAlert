@@ -31,12 +31,26 @@ pnpm dev
 
 Swagger (Development): [http://localhost:5185/swagger](http://localhost:5185/swagger)
 
+## Testing
+
+```bash
+# Backend — integration tests
+cd backend
+dotnet test AssetAlert.Tests/AssetAlert.Tests.csproj
+
+# Frontend — unit tests (Vitest)
+cd frontend
+pnpm test
+```
+
+See [backend/README.md](backend/README.md#tests) and [frontend/README.md](frontend/README.md#tests) for what each suite covers.
+
 ## Features
 
 | Area | Highlights |
 |------|------------|
 | **Backend** | `GET /api/alerts` with optional filters; `POST /api/alerts/{id}/acknowledge`; 20 seeded alerts; RFC 7807 problem details for invalid input |
-| **Frontend** | `useAlerts` hook with debounced search, abortable fetch, retry, and optimistic acknowledge; MUI table with severity chips; loading skeleton, error retry, and empty state |
+| **Frontend** | `useAlerts` hook with debounced search, abortable fetch, retry, and optimistic acknowledge; MUI table with severity chips; loading skeleton, error retry, and empty state; Vitest unit tests for URL building and hook fetch |
 
 See [backend/README.md](backend/README.md) and [frontend/README.md](frontend/README.md) for full detail.
 
