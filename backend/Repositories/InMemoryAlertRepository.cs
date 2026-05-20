@@ -252,14 +252,6 @@ public sealed class InMemoryAlertRepository : IAlertRepository
                 Severity.Info,
                 "Connection to SCADA gateway restored",
                 now.AddDays(-14).AddHours(-3),
-                false, null, null),
-
-            new Alert(
-                Guid.NewGuid().ToString(),
-                "Pump Unit 7",
-                Severity.Info,
-                "Calibration certificate expires in 30 days",
-                now.AddDays(-0).AddHours(-2),
                 false, null, null)
         ];
     }
